@@ -86,7 +86,7 @@ optional<std::string> locate_cuda_include_directory()
  * @param options The NVRTC compilation option - the ones we set in "proper" fields and
  * additional options, most/all specified by the user
  */
-void opportunistically_remove_duplicates(cuda::rtc::compilation_options_t<cuda::cuda_cpp>& options)
+void opportunistically_remove_duplicates(cuda_::rtc::compilation_options_t<cuda_::cuda_cpp>& options)
 {
     auto& extra = options.extra_options;
 	spdlog::trace("Before duplicate removal, extra args are: {}", extra);
@@ -104,7 +104,7 @@ void opportunistically_remove_duplicates(cuda::rtc::compilation_options_t<cuda::
             return s.substr(0, strlen(dialect_param_prefix)) == dialect_param_prefix;
         } );
         if (it != extra.end()) {
-            auto main_opts_cpp_dialect_name = cuda::rtc::detail_::cpp_dialect_names[static_cast<int>(*options.language_dialect)];
+            auto main_opts_cpp_dialect_name = cuda_::rtc::detail::cpp_dialect_names[static_cast<int>(*options.language_dialect)];
             auto extra_opts_dialect_name = it->substr(std::strlen(dialect_param_prefix));
             if (main_opts_cpp_dialect_name != extra_opts_dialect_name) {
                 options.set_language_dialect(extra_opts_dialect_name);
@@ -121,7 +121,7 @@ void opportunistically_remove_duplicates(cuda::rtc::compilation_options_t<cuda::
 }
 
 compilation_result_t build_cuda_kernel(
-    const cuda::context_t& context,
+    const cuda_::context_t& context,
     const char* kernel_source_file_path,
     const char* kernel_source,
     const char* kernel_function_name,
@@ -134,15 +134,15 @@ compilation_result_t build_cuda_kernel(
     const split_preprocessor_definitions_t& preprocessor_definitions,
     const std::vector<std::string>& extra_compilation_options)
 {
-    auto nvrtc_version = cuda::version_numbers::nvrtc();
+    auto nvrtc_version = cuda_::version_numbers::nvrtc();
     spdlog::debug("Preparing to build the kernel using CUDA's nvrtc JIT compilation, version {}.{} ...",
         nvrtc_version.major, nvrtc_version.minor);
     // TODO: Consider mentioning the kernel function name in the program name.
-    auto program = cuda::rtc::program::create<cuda::cuda_cpp>(kernel_source_file_path)
+    auto program = cuda_::rtc::program::create<cuda_::cuda_cpp>(kernel_source_file_path)
         .set_source(kernel_source)
         .set_headers(get_standard_header_substitutes());
 
-    cuda::rtc::compilation_options_t<cuda::cuda_cpp> opts;
+    cuda_::rtc::compilation_options_t<cuda_::cuda_cpp> opts;
 
     if (language_standard) {
         opts.set_language_dialect(language_standard.value());
@@ -188,10 +188,10 @@ compilation_result_t build_cuda_kernel(
     // Yes, it's a copy, the API kind of sucks here
     std::string ptx_as_string = std::string(ptx.data(), ptx.size());
     spdlog::debug("Compiled PTX length: {} characters.", ptx.size());
-    auto module = cuda::module::create(context, compilation_output);
+    auto module = cuda_::module_::create(context, compilation_output);
     auto kernel = module.get_kernel(mangled_kernel_function_signature);
     spdlog::info("Kernel static memory usage: {} bytes.",
-        kernel.get_attribute(cuda::kernel::attribute_t::CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES));
+        kernel.get_attribute(cuda_::kernel::attribute_t::CU_FUNC_ATTRIBUTE_SHARED_SIZE_BYTES));
     spdlog::debug("Compiled kernel loaded into a CUDA module.");
     return {
         compilation_succeeded,

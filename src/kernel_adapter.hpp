@@ -16,7 +16,7 @@
 
 // A convenience overload for specific kernel adapters to be able
 // to complain about dimensions_t's they get.
-std::ostream& operator<<(std::ostream& os, cuda::grid::dimensions_t dims);
+std::ostream& operator<<(std::ostream& os, cuda_::grid::dimensions_t dims);
 
 // Notes:
 // * The returned size is in bytes, not elements

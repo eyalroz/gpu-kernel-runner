@@ -22,7 +22,7 @@
 struct optional_launch_config_components_t;
 
 union launch_configuration_type {
-    cuda::launch_configuration_t cuda;
+    cuda_::launch_configuration_t cuda;
     raw_opencl_launch_config opencl;
 
     launch_configuration_type()  { }
@@ -33,7 +33,7 @@ DISABLE_WARNING_CLASS_MEMACCESS
 DISABLE_WARNING_POP
 
     launch_configuration_type(const raw_opencl_launch_config& config) : opencl(config) { }
-    launch_configuration_type(const cuda::launch_configuration_t& config) : cuda(config) { }
+    launch_configuration_type(const cuda_::launch_configuration_t& config) : cuda(config) { }
 //    launch_configuration_type(const optional_launch_config_components_t& config);
 
     ~launch_configuration_type()  {};
@@ -42,8 +42,8 @@ DISABLE_WARNING_POP
     launch_configuration_type& operator=(launch_configuration_type&& other) = default;
     launch_configuration_type& operator=(const raw_opencl_launch_config& other) { opencl = other; return *this; }
     launch_configuration_type& operator=(raw_opencl_launch_config&& other) { opencl = other; return *this; }
-    launch_configuration_type& operator=(const cuda::launch_configuration_t& other) { cuda = other; return *this; }
-    launch_configuration_type& operator=(cuda::launch_configuration_t&& other) { cuda = other; return *this; }
+    launch_configuration_type& operator=(const cuda_::launch_configuration_t& other) { cuda = other; return *this; }
+    launch_configuration_type& operator=(cuda_::launch_configuration_t&& other) { cuda = other; return *this; }
 
 
 };
@@ -65,7 +65,7 @@ struct optional_launch_config_components_t {
     optional<dims_type>   block_dimensions;
     optional<dims_type>   overall_grid_dimensions;
 
-    optional<cuda::memory::shared::size_t> dynamic_shared_memory_size;
+    optional<cuda_::memory::shared::size_t> dynamic_shared_memory_size;
     // TODO: Add an optional boolean for cooperativity
 
     bool all_values_present(execution_ecosystem_t ecosystem) const noexcept {
@@ -158,17 +158,17 @@ struct optional_launch_config_components_t {
     void set_grid_dims(int3 dims)    { set_grid_dims   (dims.x, dims.y, dims.z); }
     void set_overall_dims(dim3 dims) { set_overall_dims(dims.x, dims.y, dims.z); }
 
-    operator cuda::launch_configuration_t() const noexcept(false) {
+    operator cuda_::launch_configuration_t() const noexcept(false) {
         if ((bool)grid_dimensions) {
             auto gd = grid_dimensions.value();
             auto bd = block_dimensions.value();
             return {
-                { (cuda::grid::dimension_t) gd[0],
-                  (cuda::grid::dimension_t) gd[1],
-                  (cuda::grid::dimension_t) gd[2] },
-                { (cuda::grid::block_dimension_t) bd[0],
-                  (cuda::grid::block_dimension_t) bd[1],
-                  (cuda::grid::block_dimension_t) bd[2] },
+                { (cuda_::grid::dimension_t) gd[0],
+                  (cuda_::grid::dimension_t) gd[1],
+                  (cuda_::grid::dimension_t) gd[2] },
+                { (cuda_::grid::block_dimension_t) bd[0],
+                  (cuda_::grid::block_dimension_t) bd[1],
+                  (cuda_::grid::block_dimension_t) bd[2] },
                 dynamic_shared_memory_size.value_or(0)
             };
         }
@@ -189,12 +189,12 @@ struct optional_launch_config_components_t {
                     // TODO: We should also check the grid dimensions against the device parameters
             }
             return {
-                { (cuda::grid::block_dimension_t) gd[0],
-                  (cuda::grid::block_dimension_t) gd[1],
-                  (cuda::grid::block_dimension_t) gd[2] },
-                { (cuda::grid::block_dimension_t) bd[0],
-                  (cuda::grid::block_dimension_t) bd[1],
-                  (cuda::grid::block_dimension_t) bd[2] },
+                { (cuda_::grid::block_dimension_t) gd[0],
+                  (cuda_::grid::block_dimension_t) gd[1],
+                  (cuda_::grid::block_dimension_t) gd[2] },
+                { (cuda_::grid::block_dimension_t) bd[0],
+                  (cuda_::grid::block_dimension_t) bd[1],
+                  (cuda_::grid::block_dimension_t) bd[2] },
                 dynamic_shared_memory_size.value_or(0)
             };
         }
@@ -246,7 +246,7 @@ inline launch_configuration_type realize_launch_config(
     execution_ecosystem_t                    ecosystem)
 {
     return (ecosystem == execution_ecosystem_t::cuda) ?
-        launch_configuration_type{(cuda::launch_configuration_t) components } :
+        launch_configuration_type{(cuda_::launch_configuration_t) components } :
         launch_configuration_type{ (raw_opencl_launch_config) components };
 }
 

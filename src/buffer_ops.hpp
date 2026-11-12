@@ -36,12 +36,12 @@ void copy_buffer_to_host(
 void copy_outputs_from_device(execution_context_t& context);
 
 void schedule_zero_buffer(
-    execution_ecosystem_t                  ecosystem,
-    const device_buffer_type               buffer,
-    const optional<const cuda::stream_t*>  cuda_stream,
-    const cl::CommandQueue*                opencl_queue,
-    const std::string&                     buffer_name,
-    const device_side_buffer_info_t&       buffer_info);
+    execution_ecosystem_t                ecosystem,
+    const device_buffer_type             buffer,
+    optional_ref<cuda_::stream_t const>  cuda_stream,
+    const cl::CommandQueue*              opencl_queue,
+    const std::string&                   buffer_name,
+    const device_side_buffer_info_t&     buffer_info);
 
 void schedule_zero_output_buffers(execution_context_t& context);
 

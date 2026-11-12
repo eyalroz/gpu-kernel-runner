@@ -14,7 +14,7 @@ void ensure_gpu_device_validity_<execution_ecosystem_t::opencl>(
     cl::Platform::get(&platforms);
     if (actual_platform_id >= platforms.size()) {
         throw std::invalid_argument("Invalid platform index specified (outside the valid range 0.. " +
-            std::to_string(cuda::device::count()-1) + "");
+            std::to_string(cuda_::device::count()-1) + "");
     }
     const auto& platform = platforms[actual_platform_id];
     cl_context_properties properties[] = {
@@ -25,7 +25,7 @@ void ensure_gpu_device_validity_<execution_ecosystem_t::opencl>(
     auto devices = context.getInfo<CL_CONTEXT_DEVICES>();
     if (device_id < 0 or device_id >= (int) devices.size()) {
         throw std::invalid_argument("Invalid device index specified (outside the valid range 0.." +
-            std::to_string(cuda::device::count()-1) + ")");
+            std::to_string(cuda_::device::count()-1) + ")");
     }
     return;
 }

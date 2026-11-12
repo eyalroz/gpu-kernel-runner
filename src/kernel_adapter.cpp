@@ -2,7 +2,7 @@
 #include "kernel_adapter.hpp"
 #include "util/spdlog-extra.hpp"
 
-std::ostream& operator<<(std::ostream& os, cuda::grid::dimensions_t dims)
+std::ostream& operator<<(std::ostream& os, cuda_::grid::dimensions_t dims)
 {
     return os << '(' << dims.x << " x " << dims.y << " x " << dims.z << " x " << ')';
 }

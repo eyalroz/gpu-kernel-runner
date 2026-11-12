@@ -5,7 +5,7 @@
 #include <utility>
 
 struct cuda_event_pair_t {
-    cuda::event_t before, after;
+    cuda_::event_t before, after;
 };
 
 #endif // KERNEL_RUNNER_CUDA_TYPES_HPP_

@@ -118,10 +118,10 @@ struct execution_context_t {
     execution_ecosystem_t ecosystem;
 
     struct cuda_specific_t {
-        optional<cuda::context_t>       context;
-        optional<cuda::module_t>        module; // in the context
-        optional<cuda::kernel_t>        kernel; // in the module
-        optional<cuda::stream_t>        stream;
+        optional<cuda_::context_t>       context;
+        optional<cuda_::module_t>        module; // in the context
+        optional<cuda_::kernel_t>        kernel; // in the module
+        optional<cuda_::stream_t>        stream;
         std::vector<cuda_event_pair_t>  timing_events;
     } cuda;
     optional<std::string> language_standard;

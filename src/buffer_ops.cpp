@@ -70,8 +70,8 @@ void copy_buffer_to_device(
         spdlog::debug("CUDA copy of {} : host-side {} -> device-side {}",
             host_side_buffer.size(), (void *) host_side_buffer.data(),
             (void *) device_side_buffer.cuda.data());
-        cuda::context::current::scoped_override_t scoped_context_override{*context.cuda.context};
-        cuda::memory::copy(device_side_buffer.cuda.data(), host_side_buffer.data(), host_side_buffer.size());
+        cuda_::context::current::scoped_override_t scoped_context_override{*context.cuda.context};
+        cuda_::memory::copy(device_side_buffer.cuda.data(), host_side_buffer.data(), host_side_buffer.size());
     } else {
         // OpenCL
         const constexpr auto is_blocking{ CL_TRUE };
@@ -115,7 +115,7 @@ void copy_buffer_on_device(
     const device_buffer_type&  source)
 {
     if (ecosystem == execution_ecosystem_t::cuda) {
-        cuda::memory::copy(destination.cuda.data(), source.cuda.data(), destination.cuda.size());
+        cuda_::memory::copy(destination.cuda.data(), source.cuda.data(), destination.cuda.size());
     } else { // OpenCL
         if (source.opencl.is_image != destination.opencl.is_image) {
             die("Incompatible source and destination buffers for a copy");
@@ -171,7 +171,7 @@ void copy_buffer_to_host(
     host_buffer_t&             host_side_buffer)
 {
     if (ecosystem == execution_ecosystem_t::cuda) {
-        cuda::memory::copy(host_side_buffer.data(), device_side_buffer.cuda.data(), host_side_buffer.size());
+        cuda_::memory::copy(host_side_buffer.data(), device_side_buffer.cuda.data(), host_side_buffer.size());
     } else {
         // OpenCL
         const constexpr auto is_blocking { CL_TRUE };
@@ -216,16 +216,16 @@ void copy_outputs_from_device(execution_context_t& context)
 }
 
 static device_buffer_type create_device_side_buffer(
-    const std::string&                      name,
-    device_side_buffer_info_t               buffer_info,
-    execution_ecosystem_t                   ecosystem,
-    const optional<const cuda::context_t>&  cuda_context,
-    const optional<const cl::Context>&      opencl_context)
+    const std::string&                    name,
+    device_side_buffer_info_t             buffer_info,
+    execution_ecosystem_t                 ecosystem,
+    optional_ref<cuda_::context_t const>  cuda_context,
+    optional_ref<cl::Context const>       opencl_context)
 {
     device_buffer_type result;
     if (ecosystem == execution_ecosystem_t::cuda) {
         if (buffer_info.is_image) { throw std::runtime_error("Images in CUDA kernels are not currently supported."); }
-        auto region = cuda::memory::device::allocate(*cuda_context, buffer_info.size);
+        auto region = cuda_::memory::device::allocate(*cuda_context, buffer_info.size);
         memory_region sp {static_cast<byte_type*>(region.data()), region.size() };
         spdlog::trace("Created GPU-side buffer for '{}': {} bytes at {}", name, sp.size(), (void*) sp.data());
         result.cuda = sp;
@@ -283,10 +283,10 @@ static device_buffer_type create_device_side_buffer(
 }
 
 static device_buffers_map create_device_side_buffers(
-    execution_ecosystem_t                   ecosystem,
-    const optional<const cuda::context_t>&  cuda_context,
-    optional<cl::Context>                   opencl_context,
-    const device_buffer_info_map_t&         device_buffers_info)
+    execution_ecosystem_t                 ecosystem,
+    optional_ref<cuda_::context_t const>  cuda_context,
+    optional_ref<cl::Context const>       opencl_context,
+    const device_buffer_info_map_t&       device_buffers_info)
 {
     return util::transform<device_buffers_map>(
         device_buffers_info,
@@ -297,7 +297,7 @@ static device_buffers_map create_device_side_buffers(
             auto buffer = create_device_side_buffer(
                 name, sdbi,
                 ecosystem,
-                cuda_context,
+                cuda_context ,
                 opencl_context);
             return device_buffers_map::value_type { name, std::move(buffer) };
         } );
@@ -380,25 +380,22 @@ static device_buffers_map create_all_device_scratch_buffers(execution_context_t&
 {
     auto scratch_buffer_names = buffer_names(*context.kernel_adapter_, is_scratch);
     auto buffer_info_map = get_device_buffers_info_map(scratch_buffer_names, context);
+    ///auto cuda_context_ptr = context.cuda.context ? &(*context.cuda.context) : nullptr;
     return create_device_side_buffers(context.ecosystem, context.cuda.context, context.opencl.context, buffer_info_map);
 }
 
-// Notes:
-// 1. Why is cuda_stream not an optional-ref? Because optional ref's are
-//    problematic in C++
-// 2. This function never performs a sync, as it is too low-level to know
-//    whether or not it needs to
+// Note: This function never performs a sync, as it is too low-level to know whether or not it needs to
 void schedule_zero_buffer(
-    execution_ecosystem_t                  ecosystem,
-    const device_buffer_type               buffer,
-    const optional<const cuda::stream_t*>  cuda_stream,
-    const cl::CommandQueue*                opencl_queue,
-    const std::string&                     buffer_name,
-    const device_side_buffer_info_t&       buffer_info)
+    execution_ecosystem_t                ecosystem,
+    const device_buffer_type             buffer,
+    optional_ref<cuda_::stream_t const>  cuda_stream,
+    const cl::CommandQueue*              opencl_queue,
+    const std::string&                   buffer_name,
+    const device_side_buffer_info_t&     buffer_info)
 {
     spdlog::trace("Scheduling the zeroing of GPU-side output buffer for '{}'", buffer_name);
     if (ecosystem == execution_ecosystem_t::cuda) {
-        cuda_stream.value()->enqueue.memzero(buffer.cuda.data(), buffer.cuda.size());
+        cuda_stream->enqueue.memzero(buffer.cuda.data(), buffer.cuda.size());
     } else {
         // OpenCL
         if (buffer.opencl.is_image) {
@@ -439,11 +436,7 @@ void schedule_zero_output_buffers(execution_context_t& context)
     spdlog::debug("Scheduling the zeroing of GPU-side output-only buffers.");
     for(const auto& buffer_name : output_only_buffers) {
         const auto& buffer = context.buffers.device_side.outputs.at(buffer_name);
-        // Note: A bit of a kludge, but - we can't copy the optional, since stream copying is verbotten,
-        // and we can't use an optional<stream_t&>, since C++ doesn't like optional-of-references
-        // TODO: Switch to optional_ref; we can get it, for example, from the CUDA API wrappers
-        auto maybe_cuda_stream_ptr = context.cuda.stream ? optional<cuda::stream_t*>(&context.cuda.stream.value()) : nullopt;
-        schedule_zero_buffer(context.ecosystem, buffer, maybe_cuda_stream_ptr, &context.opencl.queue, buffer_name, buffer_info_map.at(buffer_name));
+        schedule_zero_buffer(context.ecosystem, buffer, context.cuda.stream, &context.opencl.queue, buffer_name, buffer_info_map.at(buffer_name));
     }
     if (context.options.sync_after_buffer_op) {
         gpu_sync(context);
@@ -453,12 +446,9 @@ void schedule_zero_output_buffers(execution_context_t& context)
 
 void schedule_zero_single_raw_buffer(const execution_context_t& context, const device_buffer_type& buffer)
 {
-    // Note: A bit of a kludge, but - we can't copy the optional, since stream copying is verbotten,
-    // and we can't use an optional<stream_t&>, since C++ doesn't like optional-of-references
-    auto maybe_cuda_stream_ptr = context.cuda.stream ? optional<const cuda::stream_t*>(&context.cuda.stream.value()) : nullopt;
     auto dsbi = make_raw_device_side_buffer_info(context.l2_cache_size);
     schedule_zero_buffer(
-        context.ecosystem, buffer, maybe_cuda_stream_ptr, &context.opencl.queue,
+        context.ecosystem, buffer, context.cuda.stream, &context.opencl.queue,
         "kernel_runner_L2_cache_clearing_gadget", dsbi);
     if (context.options.sync_after_buffer_op) { gpu_sync(context); }
 }

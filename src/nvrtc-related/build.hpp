@@ -65,13 +65,13 @@ optional<std::string> locate_cuda_include_directory();
 struct compilation_result_t {
     bool succeeded;
     optional<std::string> log;
-    optional<cuda::module_t> module;
-    optional<cuda::kernel_t> kernel;
+    optional<cuda_::module_t> module;
+    optional<cuda_::kernel_t> kernel;
     optional<std::string> ptx;
 };
 
 compilation_result_t build_cuda_kernel(
-    const cuda::context_t& context,
+    const cuda_::context_t& context,
     const char* kernel_source_file_path,
     const char* kernel_source,
     const char* kernel_function_name,

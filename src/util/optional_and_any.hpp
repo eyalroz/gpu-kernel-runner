@@ -8,6 +8,7 @@
 #include <any>
 using std::optional;
 using std::nullopt;
+using std::nullopt_t;
 using std::any;
 using std::any_cast;
 #else
@@ -16,6 +17,7 @@ static_assert(__cplusplus >= 201402L, "C++2014 is required to compile this progr
 #include <experimental/any>
 using std::experimental::optional;
 using std::experimental::nullopt;
+using std::experimental::nullopt_t;
 using std::experimental::any;
 using std::experimental::any_cast;
 using std::experimental::in_place;

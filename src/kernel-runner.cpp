@@ -375,6 +375,9 @@ bool build_kernel(execution_context_t& context)
             context.compiled_ir = std::move(result.ptx);
             context.cuda.kernel = std::move(result.kernel);
         }
+        // Unfortunately, we sometimes get nuls at the end of the compiled-PTX string;
+        // this should probably be fixed at the level of the cuda-api-wrappers library
+        if (context.compiled_ir) { util::chomp_trailing_nuls(*context.compiled_ir); }
     }
     else {
         // Notes:
@@ -632,6 +635,7 @@ void handle_compilation_log(bool compilation_succeeded, execution_context_t& con
             log_file_write_at_info_level);
     }
 }
+
 void maybe_write_intermediate_representation(execution_context_t& context)
 {
     if (not context.options.write_ir_to_file) { return; }

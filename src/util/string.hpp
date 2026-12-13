@@ -92,6 +92,11 @@ inline void trim(std::string &s) {
 	ltrim(s);
 }
 
+inline void chomp_trailing_nuls(std::string& s)
+{
+	s.erase(s.find_last_not_of(std::string(1, '\0')) + 1);
+}
+
 } // namespace util
 
 #endif // UTIL_STRING_HPP_

@@ -64,7 +64,7 @@ struct parsed_cmdline_options_t {
     bool sync_after_buffer_op;
     bool write_output_buffers_to_files;
     bool overwrite_allowed;
-    bool write_ptx_to_file;
+    bool write_ir_to_file;
     bool always_print_compilation_log;
     bool write_compilation_log;
     bool print_execution_durations;

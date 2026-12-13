@@ -48,7 +48,7 @@ cxxopts::Options basic_cmdline_options(const char* program_name)
         ("D,preprocessor-definition,define", "Set a preprocessor definition for NVRTC (can be used repeatedly; specify either DEFINITION or DEFINITION=VALUE)", cxxopts::value<std::vector<string>>())
         ("c,compile,compilation,compile-only", "Compile the kernel, but don't actually run it", cxxopts::value<bool>()->default_value("false"))
         ("G,debug-info,generate-debug-info,device-debug-info", "Generate debugging information for debugging the kernel (and possible avoid most/all optimizations)", cxxopts::value<bool>()->default_value("false"))
-        ("P,write-ptx,write-PTX,save-ptx,save-PTX,generate-ptx,generate-PTX", "Write the intermediate representation code (PTX) resulting from the kernel compilation, to a file", cxxopts::value<bool>()->default_value("false"))
+        ("P,write-ptx,write-PTX,save-ptx,save-PTX,generate-ptx,generate-PTX,write-ir,write-IR,save-IR,generate-ir,generate-IR", "Write the intermediate representation code (PTX) resulting from the kernel compilation, to a file", cxxopts::value<bool>()->default_value("false"))
         ("ptx-output-file", "File to which to write the kernel's intermediate representation", cxxopts::value<string>())
         ("print-compilation-log", "Print the compilation log to the standard output", cxxopts::value<bool>()->default_value("false"))
         ("write-compilation-log", "Path of a file into which to write the compilation log (regardless of whether it's printed to standard output)", cxxopts::value<string>()->default_value(""))
@@ -306,7 +306,7 @@ parsed_cmdline_options_t parse_command_line(int argc, char** argv)
 
     parsed_options.overwrite_allowed = parse_result["overwrite"].as<bool>();
     if (parsed_options.overwrite_allowed and
-        (parsed_options.write_ptx_to_file or
+        (parsed_options.write_ir_to_file or
          parsed_options.write_output_buffers_to_files or
          parsed_options.write_compilation_log) )
     {
@@ -315,7 +315,7 @@ parsed_cmdline_options_t parse_command_line(int argc, char** argv)
 
     parsed_options.buffer_base_paths.input = parse_result["input-buffer-dir"].as<string>();
     parsed_options.buffer_base_paths.output = parse_result["output-buffer-dir"].as<string>();
-    parsed_options.write_ptx_to_file = parse_result["write-ptx"].as<bool>();
+    parsed_options.write_ir_to_file = parse_result["write-ptx"].as<bool>();
     parsed_options.set_default_compilation_options = not parse_result["no-default-compile-options"].as<bool>();
     parsed_options.generate_source_line_info =
         (contains(parse_result, "generate-line-info")) ?
@@ -326,7 +326,7 @@ parsed_cmdline_options_t parse_command_line(int argc, char** argv)
         // _any_ unnecessary compilation options by default, and we need to respect that too.
         // We don't have this logic elsewhere, since other compilation flags don't default to true...
 
-    if (parsed_options.write_ptx_to_file) {
+    if (parsed_options.write_ir_to_file) {
         if (contains(parse_result, "ptx-output-file")) {
             parsed_options.ptx_output_file = parse_result["ptx-output-file"].as<string>();
             if (filesystem::exists(parsed_options.ptx_output_file)) {
@@ -382,7 +382,7 @@ parsed_cmdline_options_t parse_command_line(int argc, char** argv)
     }
 
     parsed_options.write_output_buffers_to_files = parse_result["write-output"].as<bool>();
-    parsed_options.write_ptx_to_file = parse_result["write-ptx"].as<bool>();
+    parsed_options.write_ir_to_file = parse_result["write-ptx"].as<bool>();
     parsed_options.always_print_compilation_log = parse_result["print-compilation-log"].as<bool>();
 
 

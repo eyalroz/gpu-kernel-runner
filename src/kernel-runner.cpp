@@ -249,7 +249,7 @@ execution_context_t initialize_execution_context(const parsed_cmdline_options_t&
         parsed_options.gpu_ecosystem,
         parsed_options.platform_id,
         parsed_options.gpu_device_id,
-        parsed_options.write_ptx_to_file);
+        parsed_options.write_ir_to_file);
 
     spdlog::debug("Initializing kernel execution context");
 
@@ -330,7 +330,7 @@ void finalize_kernel_function_name(execution_context_t& context)
         }
     }
 
-    if (context.options.write_ptx_to_file and
+    if (context.options.write_ir_to_file and
         context.options.ptx_output_file.empty())
     {
         context.options.ptx_output_file =
@@ -372,7 +372,7 @@ bool build_kernel(execution_context_t& context)
         context.compilation_log = std::move(result.log);
         if (result.succeeded) {
             context.cuda.module = std::move(result.module);
-            context.compiled_ptx = std::move(result.ptx);
+            context.compiled_ir = std::move(result.ptx);
             context.cuda.kernel = std::move(result.kernel);
         }
     }
@@ -392,7 +392,7 @@ bool build_kernel(execution_context_t& context)
             kernel_source,
             context.options.generate_debug_info,
             context.options.generate_source_line_info,
-            context.options.write_ptx_to_file,
+            context.options.write_ir_to_file,
             context.finalized_include_dir_paths,
             context.options.preinclude_files,
             context.preprocessor_definitions.finalized,
@@ -401,7 +401,7 @@ bool build_kernel(execution_context_t& context)
         context.compilation_log = std::move(result.log);
         if (result.succeeded) {
             context.opencl.program = std::move(result.program);
-            context.compiled_ptx = std::move(result.ptx);
+            context.compiled_ir = std::move(result.ptx);
             context.opencl.built_kernel = std::move(result.kernel);
         }
     }
@@ -634,8 +634,8 @@ void handle_compilation_log(bool compilation_succeeded, execution_context_t& con
 }
 void maybe_write_intermediate_representation(execution_context_t& context)
 {
-    if (not context.options.write_ptx_to_file) { return; }
-    const auto& ptx = context.compiled_ptx.value();
+    if (not context.options.write_ir_to_file) { return; }
+    const auto& ptx = context.compiled_ir.value();
     write_data_to_file(
         "generated PTX for kernel", context.options.kernel.key,
         as_region(ptx),

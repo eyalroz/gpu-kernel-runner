@@ -135,7 +135,7 @@ struct execution_context_t {
             // TODO: Consider moving these out of the OpenCL-specific structure
         std::vector<cl::Event> timing_events;
     } opencl;
-    optional<std::string> compiled_ptx; // PTX or whatever OpenCL becomes.
+    optional<std::string> compiled_ir; // PTX or whatever OpenCL becomes.
     optional<std::string> compilation_log;
     struct {
         string_map raw; // the strings passed on the command-line for the arguments
